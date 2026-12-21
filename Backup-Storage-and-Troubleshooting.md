@@ -16,18 +16,32 @@ Lap stores its application data under the bundle identifier `com.julyx10.lap`:
 
 ### 1. Critical Files (Include in Your Backups)
 
-Only two items inside the App Data directory are critical to restore your entire Lap setup:
+For a complete backup of your Lap library data and organization, keep the following files and directories:
 
 1. **`app-config.json`** — Library list, custom Smart Albums, per-library UI state, and storage location settings.
 2. **`libraries/*.db`** — The SQLite catalog database for each library (albums, tags, ratings, culling flags, collections, faces/people, and indexed metadata).
    - *Custom DB folder:* If you moved database storage via **Settings → Advanced → Library data maintenance**, back up `*.db` from that custom folder instead.
-   - *SQLite tip:* If backing up manually, close Lap first (or include any `-wal` / `-shm` companion files alongside each `.db` file) so the snapshot is consistent.
 
-### 2. Safe to Exclude (Regenerable)
+For example, a default installation may contain:
+
+```text
+com.julyx10.lap/
+├── app-config.json
+└── libraries/
+    ├── default.db
+    └── ...
+```
+
+To use an external backup tool, include `app-config.json` and the entire library database directory. Completely quit Lap before copying these files. If any SQLite `-wal` or `-shm` companion files are present, keep them alongside their corresponding database files.
+
+Keep regular backups on a separate storage device, especially after making significant changes to your libraries.
+
+### 2. Optional or Regenerable Data
 
 - **Thumbnail cache** (default cache directory or your custom `lap-thumbnail-cache` folder) — automatically regenerated.
 - **Downloaded AI models** (`models/multilingual/`) — can be re-downloaded from **Settings → Search**.
-- **WebView runtime cache** — holds general UI preferences only, not catalog data.
+- **WebView cache** — can be regenerated. The WebView's persistent storage may also contain general application preferences, so include it in your user-profile backup if you want to preserve those preferences.
+- **Log files** (`logs/`, if present) — useful for troubleshooting, but unnecessary for restoring a library.
 
 > **Reminder:** Your original photos, videos, and `.xmp` sidecars remain in your own folders on disk and should continue to be backed up separately as usual.
 
@@ -40,12 +54,30 @@ The safest and easiest way to back up your libraries—even while Lap is running
 ### Backup Libraries
 1. Click **Backup…**.
 2. Select the libraries you want to include (all libraries are checked by default, with an **Estimated size** preview).
-3. Save the archive (default filename: `Lap-backup-YYYY-MM-DD.zip`), which contains `backup-info.json`, `app-config.json`, and consistent snapshots of each selected library `.db`.
+3. Save the archive (default filename: `Lap-backup-YYYY-MM-DD.zip`) to a safe location. It contains `backup-info.json`, `app-config.json`, and consistent snapshots of each selected library `.db`.
+
+The database snapshots preserve your catalog metadata, ratings, favorites, tags, collections, faces and indexed search data. Back up your original media files and XMP sidecars separately. The separate thumbnail cache is optional and can be regenerated.
 
 ### Restore from Backup
-1. Click **Restore…** and click **Select backup file** to choose a `.zip` backup.
-2. Inspect the listed libraries and check the ones you want to restore.
-3. Restore is **non-destructive**: existing libraries are never overwritten; if a library name already exists, the restored copy is automatically renamed (**Already exists → will be renamed**).
+1. Install the same or a newer version of Lap.
+2. Open **Settings → Advanced → Library data maintenance**, click **Restore…**, and click **Select backup file** to choose a `.zip` backup.
+3. Inspect the listed libraries and check the ones you want to restore.
+4. Restore creates new libraries and preserves your existing ones. If a library name already exists, the restored copy is automatically renamed (**Already exists → will be renamed**).
+
+The built-in restore imports the selected library databases with default library state. Although the ZIP contains a copy of `app-config.json`, the restore operation does not apply that configuration automatically. Custom Smart Album definitions, per-library view settings and general application preferences may need to be configured again.
+
+### Restore from a Manual Backup
+
+To recover your original library configuration and databases together:
+
+1. Install the same or a newer version of Lap, then completely quit the application.
+2. Keep a separate copy of any existing Lap data before restoring your backup.
+3. Restore `app-config.json` and the backed-up library database directory to their original locations. If you used a custom database location, make sure it is available at the path recorded in the configuration.
+4. Restore your original photos, videos and sidecar files, then launch Lap and check your libraries.
+
+If your photo folders have moved or their drive letters have changed, use [Relink](Albums-Scanning-and-Relinking#relinking-moved-albums) to update the album locations while preserving their organization and metadata.
+
+For more information about preserving supported metadata with your original files, see [Metadata & XMP Sidecars](Metadata-and-XMP-Sidecars). XMP sidecars provide an additional layer of protection, while the library databases and configuration preserve Lap-specific organization.
 
 ---
 
